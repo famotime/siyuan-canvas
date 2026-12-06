@@ -23,6 +23,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "release:changelog": "node ./release.js --mode=changelog",
+    "release:draft": "node ./release.js --mode=changelog --draft",
     "verify:package": "node ./scripts/verify-package.mjs",
     "changelog:extract": "node ./scripts/extract-changelog.mjs",
     "preinstall": "npx --yes only-allow pnpm"

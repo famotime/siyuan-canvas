@@ -4,6 +4,17 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "目标版本号（如 v1.0.0 或 1.0.0）"
+        required: true
+        type: string
+      draft:
+        description: "是否仅发布为草稿（Draft，需在 GitHub 审核后手工发布）"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: write # 必须声明写权限，用于在 GitHub 创建 Release 与上传附件
@@ -17,6 +28,34 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            RAW=$(echo "${{ inputs.version }}" | xargs)
+            TAG="v${RAW#v}"
+            if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]; then
+              echo "❌ 无效的版本号格式: $RAW (示例: v1.0.0 或 1.0.0)"
+              exit 1
+            fi
+            IS_DRAFT="${{ inputs.draft }}"
+          else
+            TAG="${{ github.ref_name }}"
+            IS_DRAFT="false"
+          fi
+
+          if [[ "$TAG" =~ -(alpha|beta|rc) ]]; then
+            IS_PRE="true"
+          else
+            IS_PRE="false"
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "is_draft=$IS_DRAFT" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
+          echo "target_tag=$TAG (draft=$IS_DRAFT, prerelease=$IS_PRE)"
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -44,26 +83,18 @@ jobs:
       - name: Extract Release Notes from CHANGELOG.md
         id: extract_notes
         run: |
-          node scripts/extract-changelog.mjs "${{ github.ref_name }}" --out RELEASE_NOTES.md
+          node scripts/extract-changelog.mjs "${{ steps.meta.outputs.tag }}" --out RELEASE_NOTES.md
 
-      - name: Determine Prerelease
-        id: check_prerelease
-        shell: bash
-        run: |
-          TAG="${{ github.ref_name }}"
-          if [[ "$TAG" =~ -(alpha|beta|rc) ]]; then
-            echo "is_prerelease=true" >> $GITHUB_OUTPUT
-          else
-            echo "is_prerelease=false" >> $GITHUB_OUTPUT
-          fi
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Release ${{ github.ref_name }}
+          tag_name: ${{ steps.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Release ${{ steps.meta.outputs.tag }}
           body_path: RELEASE_NOTES.md
-          prerelease: ${{ steps.check_prerelease.outputs.is_prerelease == 'true' }}
-          draft: false
+          prerelease: ${{ steps.meta.outputs.is_prerelease == 'true' }}
+          draft: ${{ steps.meta.outputs.is_draft == 'true' }}
           files: |
             package.zip
             plugin.json
