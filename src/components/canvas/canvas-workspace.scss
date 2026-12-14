@@ -1213,7 +1213,9 @@
 }
 
 .canvas-node {
-  --canvas-node-midpoint-shield: 60px;
+  /* 中心锚点保护区与最小节点尺寸(50px)联动，保证四边缩放手柄在极限尺寸下仍可命中 */
+  --canvas-node-midpoint-shield: 28px;
+  --canvas-node-resize-corner-inset: clamp(4px, 10%, 14px);
   position: absolute;
   left: 0;
   top: 0;
@@ -1421,7 +1423,7 @@
 
 .canvas-node__body {
   flex: 1;
-  padding: 12px 14px 16px;
+  padding: 14px;
   overflow: auto;
   overscroll-behavior: contain;
   border-bottom-left-radius: 9px;
@@ -2240,8 +2242,8 @@
 
 .canvas-node__anchor {
   z-index: 3;
-  width: 36px;
-  height: 36px;
+  width: 28px;
+  height: 28px;
   border-radius: 999px;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0.78);
@@ -2263,7 +2265,7 @@
 .canvas-node__anchor::before {
   content: "";
   position: absolute;
-  inset: 7px;
+  inset: 3px;
   border-radius: 999px;
   background: var(--canvas-anchor-bg);
   box-shadow: var(--canvas-anchor-shadow);
@@ -2272,7 +2274,7 @@
 .canvas-node__anchor::after {
   content: "";
   position: absolute;
-  inset: 13px;
+  inset: 9px;
   border-radius: 999px;
   background: var(--canvas-accent);
 }
@@ -2358,7 +2360,7 @@
 .canvas-node__resize-handle--top-right,
 .canvas-node__resize-handle--bottom-left,
 .canvas-node__resize-handle--bottom-right {
-  width: max(0px, calc(50% - var(--canvas-node-midpoint-shield) / 2));
+  width: max(0px, calc(50% - var(--canvas-node-midpoint-shield) / 2 - var(--canvas-node-resize-corner-inset)));
   height: 12px;
 }
 
@@ -2367,7 +2369,7 @@
 .canvas-node__resize-handle--right-top,
 .canvas-node__resize-handle--right-bottom {
   width: 12px;
-  height: max(0px, calc(50% - var(--canvas-node-midpoint-shield) / 2));
+  height: max(0px, calc(50% - var(--canvas-node-midpoint-shield) / 2 - var(--canvas-node-resize-corner-inset)));
 }
 
 .canvas-node__resize-handle--top-left,
@@ -2378,12 +2380,12 @@
 
 .canvas-node__resize-handle--top-left,
 .canvas-node__resize-handle--bottom-left {
-  left: 14px;
+  left: var(--canvas-node-resize-corner-inset);
 }
 
 .canvas-node__resize-handle--top-right,
 .canvas-node__resize-handle--bottom-right {
-  right: 14px;
+  right: var(--canvas-node-resize-corner-inset);
 }
 
 .canvas-node__resize-handle--right-top,
@@ -2406,12 +2408,12 @@
 
 .canvas-node__resize-handle--left-top,
 .canvas-node__resize-handle--right-top {
-  top: 14px;
+  top: var(--canvas-node-resize-corner-inset);
 }
 
 .canvas-node__resize-handle--left-bottom,
 .canvas-node__resize-handle--right-bottom {
-  bottom: 14px;
+  bottom: var(--canvas-node-resize-corner-inset);
 }
 
 .canvas-node__resize-corner {
@@ -2448,7 +2450,6 @@
 
 .inspector {
   overflow: hidden;
-  overflow: visible;
   box-sizing: border-box;
   padding: 12px 8px 12px 14px;
   border-left: 1px solid var(--canvas-border);

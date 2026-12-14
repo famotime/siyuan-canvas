@@ -646,6 +646,76 @@ const getSideLabel = (side: any) => {
 
 <style scoped lang="scss" src="./canvas-workspace.scss"></style>
 
+<style scoped lang="scss">
+/* 侧边栏（dock）中移除氛围渐变，背景透明以继承主题面板自身绘制的背景色 */
+.layout__dockl .canvas-shell,
+.layout__dockr .canvas-shell,
+.layout__dockt .canvas-shell,
+.layout__dockb .canvas-shell {
+  background: transparent;
+}
+
+/* dock 内检查器与主题面板保持一致：页签/工具栏扁平化 + 思源原生悬停色；分区卡片保留渐变过渡 */
+.layout__dockl .canvas-shell.inspector,
+.layout__dockr .canvas-shell.inspector,
+.layout__dockt .canvas-shell.inspector,
+.layout__dockb .canvas-shell.inspector {
+  --canvas-text: var(--b3-theme-on-background);
+  --canvas-text-muted: var(--b3-theme-on-background-light, var(--b3-theme-on-surface-light));
+  --canvas-inspector-bg: transparent;
+  --canvas-inspector-section-bg: transparent;
+  background: transparent;
+  border-left: 0;
+
+  .inspector__tabs {
+    background: transparent;
+    padding: 0;
+  }
+
+  .inspector__tab--active {
+    background: var(--b3-list-hover);
+    color: var(--b3-theme-on-background);
+    box-shadow: none;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  .inspector__toolbar-button {
+    background: transparent;
+
+    &:hover {
+      background: var(--b3-list-hover);
+    }
+  }
+
+  .inspector__toolbar-button--active {
+    background: var(--canvas-accent-soft);
+  }
+
+  .inspector__section-toggle,
+  :deep(.inspector__section-toggle) {
+    background: transparent;
+
+    &:hover {
+      background: var(--b3-list-hover);
+    }
+  }
+
+  .inspector__section-chevron,
+  :deep(.inspector__section-chevron) {
+    background: transparent;
+  }
+
+  .recent-list__item:hover,
+  :deep(.workspace-tree__file:hover),
+  :deep(.workspace-tree__folder-header:hover) {
+    background: var(--b3-list-hover);
+  }
+}
+</style>
+
 <style lang="scss">
 .workspace-context-menu {
   position: fixed;

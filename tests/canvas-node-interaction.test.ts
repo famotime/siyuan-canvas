@@ -122,4 +122,42 @@ describe("canvas node interaction helpers", () => {
       maxDistance: 24,
     })).toBeNull()
   })
+
+  it("allows text nodes to shrink down to 50x50 while preserving group min height", () => {
+    const textNode = {
+      id: "n-small",
+      type: "text" as const,
+      text: "small",
+      x: 100,
+      y: 100,
+      width: 120,
+      height: 120,
+    }
+    const groupNode = {
+      id: "g-small",
+      type: "group" as const,
+      label: "group",
+      x: 100,
+      y: 100,
+      width: 200,
+      height: 200,
+    }
+
+    expect(resizeCanvasNodeFromSide(textNode, "right", -200, 0)).toMatchObject({
+      width: 50,
+      height: 120,
+    })
+    expect(resizeCanvasNodeFromSide(textNode, "bottom", 0, -200)).toMatchObject({
+      width: 120,
+      height: 50,
+    })
+    expect(resizeCanvasNodeFromCorner(textNode, -200, -200)).toMatchObject({
+      width: 50,
+      height: 50,
+    })
+    expect(resizeCanvasNodeFromCorner(groupNode, -200, -200)).toMatchObject({
+      width: 50,
+      height: 120,
+    })
+  })
 })

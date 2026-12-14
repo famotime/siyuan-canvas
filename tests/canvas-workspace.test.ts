@@ -1887,9 +1887,9 @@ describe("CanvasWorkspace", () => {
   })
 
   it("allows the inspector content area to scroll when sections exceed the viewport", () => {
-    const stylesheet = readFileSync(resolve(__dirname, "../src/components/canvas/canvas-workspace.scss"), "utf-8")
-    const rootStylesheet = readFileSync(resolve(__dirname, "../src/index.scss"), "utf-8")
-    const pluginTabsSource = readFileSync(resolve(__dirname, "../src/canvas/plugin-tabs.ts"), "utf-8")
+    const stylesheet = readFileSync(resolve(__dirname, "../src/components/canvas/canvas-workspace.scss"), "utf-8").replace(/\r\n/g, "\n")
+    const rootStylesheet = readFileSync(resolve(__dirname, "../src/index.scss"), "utf-8").replace(/\r\n/g, "\n")
+    const pluginTabsSource = readFileSync(resolve(__dirname, "../src/canvas/plugin-tabs.ts"), "utf-8").replace(/\r\n/g, "\n")
 
     expect(rootStylesheet).toContain(".siyuan-canvas__tab")
     expect(rootStylesheet).toContain("position: absolute;")
@@ -1904,8 +1904,7 @@ describe("CanvasWorkspace", () => {
     expect(stylesheet).toContain("grid-template-rows: auto minmax(0, 1fr);")
     expect(stylesheet).toContain(".inspector__content")
     expect(stylesheet).toContain("grid-template-columns: minmax(0, 1fr) minmax(0, 304px);")
-    expect(stylesheet).toContain(".inspector {\n  overflow: hidden;")
-    expect(stylesheet).toContain("box-sizing: border-box;")
+    expect(stylesheet).toContain(".inspector {\n  overflow: hidden;\n  box-sizing: border-box;")
     expect(stylesheet).toContain("min-height: 0;")
     expect(stylesheet).toContain("flex: 1 1 auto;")
     expect(stylesheet).toContain("overflow-y: auto;")
@@ -2749,6 +2748,19 @@ describe("CanvasWorkspace", () => {
       createObjectUrlSpy.mockRestore()
       revokeObjectUrlSpy.mockRestore()
     }
+  })
+
+  it("keeps edge resize handles clickable at 50px node size and preserves downward inspector tooltips", () => {
+    const stylesheet = readFileSync(
+      resolve(__dirname, "../src/components/canvas/canvas-workspace.scss"),
+      "utf-8",
+    ).replace(/\r\n/g, "\n")
+
+    expect(stylesheet).toContain("--canvas-node-midpoint-shield: 28px;")
+    expect(stylesheet).toContain("--canvas-node-resize-corner-inset: clamp(4px, 10%, 14px);")
+    expect(stylesheet).toContain("calc(50% - var(--canvas-node-midpoint-shield) / 2 - var(--canvas-node-resize-corner-inset))")
+    expect(stylesheet).toContain(".canvas-node__body {\n  flex: 1;\n  padding: 14px;")
+    expect(stylesheet).toContain(".canvas-toolbar [data-tooltip]::after,\n.inspector [data-tooltip]::after {\n  top: calc(100% + 8px);")
   })
 
 })

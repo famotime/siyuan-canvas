@@ -1,15 +1,17 @@
 /* @vitest-environment jsdom */
 
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { mount } from "@vue/test-utils"
 import {
   describe,
   expect,
   it,
   vi,
 } from "vitest"
-import { mount } from "@vue/test-utils"
 import { ref } from "vue"
-import zhCN from "@/i18n/zh_CN.json"
 import CanvasDock from "@/components/canvas/CanvasDock.vue"
+import zhCN from "@/i18n/zh_CN.json"
 
 function createPluginMock(overrides: Record<string, unknown> = {}) {
   const activeEditor = ref<any>(null)
@@ -128,5 +130,20 @@ describe("CanvasDock", () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find(".workspace-context-menu").exists()).toBe(false)
+  })
+
+  it("uses transparent theme-adapted styles when mounted inside SiYuan docks", () => {
+    const source = readFileSync(
+      resolve(__dirname, "../src/components/canvas/CanvasDock.vue"),
+      "utf-8",
+    ).replace(/\r\n/g, "\n")
+
+    expect(source).toContain(".layout__dockl .canvas-shell")
+    expect(source).toContain(".layout__dockr .canvas-shell.inspector")
+    expect(source).toContain("background: transparent;")
+    expect(source).toContain("--canvas-inspector-bg: transparent;")
+    expect(source).toContain("var(--b3-list-hover)")
+    expect(source).toContain(":deep(.workspace-tree__file:hover)")
+    expect(source).toContain(":deep(.inspector__section-toggle)")
   })
 })

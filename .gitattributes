@@ -1,0 +1,16 @@
+# 统一源码、文档与配置文件行尾为 LF，避免跨平台检出差异影响源码契约测试
+* text=auto eol=lf
+
+# 二进制文件不做行尾转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.zip binary
+*.tar binary
+*.gz binary
